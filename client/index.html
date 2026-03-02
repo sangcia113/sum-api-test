@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Sum API Client</title>
+
+        <style>
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+                font-family:
+                    system-ui,
+                    -apple-system,
+                    BlinkMacSystemFont,
+                    sans-serif;
+            }
+
+            body {
+                height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: linear-gradient(135deg, #667eea, #764ba2);
+            }
+
+            .card {
+                background: white;
+                padding: 40px;
+                border-radius: 16px;
+                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+                width: 100%;
+                max-width: 600px;
+                text-align: center;
+            }
+
+            h1 {
+                margin-bottom: 10px;
+                font-size: 24px;
+            }
+
+            p {
+                margin-bottom: 25px;
+                color: #666;
+                font-size: 14px;
+            }
+
+            .input-group {
+                display: flex;
+                gap: 10px;
+                margin-bottom: 20px;
+            }
+
+            input {
+                flex: 1;
+                padding: 12px;
+                border-radius: 8px;
+                border: 1px solid #ddd;
+                font-size: 16px;
+                outline: none;
+                transition: border 0.2s;
+            }
+
+            input:focus {
+                border-color: #667eea;
+            }
+
+            button {
+                width: 100%;
+                padding: 12px;
+                border-radius: 8px;
+                border: none;
+                background: #667eea;
+                color: white;
+                font-size: 16px;
+                cursor: pointer;
+                transition:
+                    background 0.2s,
+                    transform 0.1s;
+            }
+
+            button:hover {
+                background: #5a67d8;
+            }
+
+            button:active {
+                transform: scale(0.98);
+            }
+
+            .result {
+                margin-top: 20px;
+                font-size: 20px;
+                font-weight: bold;
+                color: #333;
+            }
+
+            .error {
+                color: #e53e3e;
+                font-size: 14px;
+                margin-top: 10px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="card">
+            <h1>Sum Calculator</h1>
+            <p>Enter two numbers to calculate sum</p>
+
+            <div class="input-group">
+                <input type="number" id="a" placeholder="First number" />
+                <input type="number" id="b" placeholder="Second number" />
+            </div>
+
+            <button onclick="calculate()">Calculate</button>
+
+            <div id="result" class="result"></div>
+            <div id="error" class="error"></div>
+        </div>
+
+        <script>
+            async function calculate() {
+                const resultEl = document.getElementById('result');
+                const errorEl = document.getElementById('error');
+
+                resultEl.innerText = '';
+                errorEl.innerText = '';
+
+                const a = Number(document.getElementById('a').value);
+                const b = Number(document.getElementById('b').value);
+
+                if (isNaN(a) || isNaN(b)) {
+                    errorEl.innerText = 'Please enter valid numbers.';
+                    return;
+                }
+
+                try {
+                    const response = await fetch('http://localhost:3000/api/sum', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ a, b }),
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('API error');
+                    }
+
+                    const data = await response.json();
+                    resultEl.innerText = `Result: ${data.result}`;
+                } catch (error) {
+                    errorEl.innerText = 'Can not connect to the API.';
+                }
+            }
+        </script>
+    </body>
+</html>
